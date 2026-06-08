@@ -33,7 +33,9 @@ export const SimulationForm = () => {
         currentStep={currentStepIndex + 1}
         totalSteps={totalSteps}
       />
-      <FormStep key={currentStep.id} {...currentStep} onBack={handlePreviousStep} onNext={handleNextStep} />
+      <FormStep key={currentStep.id} {...currentStep} onBack={handlePreviousStep} onNext={handleNextStep} 
+      hideBackButton={currentStepIndex === 0}
+      />
     </>
   )
 }

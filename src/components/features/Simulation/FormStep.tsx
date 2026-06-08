@@ -1,8 +1,8 @@
+import { useState, type SyntheticEvent } from 'react'
 import { ArrowLeft, ArrowRight, type LucideIcon } from 'lucide-react'
 
 import { Button } from '@/components/shared/Button'
 import { Input, type InputProps } from '@/components/shared/Input'
-import type { SyntheticEvent } from 'react'
 
 export interface FormStepProps {
   id: string
@@ -19,6 +19,7 @@ export interface FormStepProps {
 interface actionsButtonProps {
   onBack: () => void
   onNext: () => void
+  hideBackButton?: boolean
 }
 
 export function FormStep({
@@ -27,9 +28,12 @@ export function FormStep({
   question,
   inputProps,
   submitButtonProps,
+  hideBackButton,
   onBack,
   onNext
 }: FormStepProps & actionsButtonProps) {
+  const [inputValue, setInputValue] = useState('')
+
   const handleSubmit = (e: SyntheticEvent<HTMLFormElement>) => {
     e.preventDefault()
     onNext()
@@ -47,21 +51,28 @@ export function FormStep({
         {question}
       </h3>
       <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-        <Input {...inputProps} />
+        <Input 
+          {...inputProps} 
+          value={inputValue} 
+          onChange={(e) => setInputValue(e.target.value)} 
+        />
         <div className="flex flex-col gap-3 sm:flex-row sm:gap-6">
-          <Button
-            type="button"
-            onClick={onBack}
-            variant="ghost"
-            icon={ArrowLeft}
-            className="order-2 flex-1 justify-center rounded-xl py-3 sm:order-1"
-          >
-            Voltar
-          </Button>
+          {!hideBackButton && (
+            <Button
+              type="button"
+              onClick={onBack}
+              variant="ghost"
+              icon={ArrowLeft}
+              className="order-2 flex-1 justify-center rounded-xl py-3 sm:order-1"
+            >
+              Voltar
+            </Button>
+          )}
           <Button
             type="submit"
             variant="primary"
-            icon={ArrowRight}
+            icon={!submitButtonProps ? ArrowRight : undefined}
+            disabled={!inputValue}
             className="order-1 flex-1 sm:order-2"
           >
             {submitButtonProps?.label ?? 'Próximo'}
