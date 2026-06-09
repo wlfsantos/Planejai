@@ -79,3 +79,5 @@ export const simulationFormSteps = [
 export type SimulationFormData = Record<string, string>;
 
 export type SimulationFormStep = Record<(typeof simulationFormSteps)[number]['id'], string>;
+
+export type SimulationRecord = SimulationFormData & { id: string };
