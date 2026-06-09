@@ -1,41 +1,52 @@
+import { type SimulationFormData, simulationFormSteps } from '@/data/simulation';
+import { useSimulationStorage } from '@/hooks/useSimulationStorage';
 import { useState } from 'react';
-
-import { simulationFormSteps } from '@/data/simulation'
-
-import { FormStep } from './FormStep'
-import { StepProgress } from './Progress'; // Ou o caminho correspondente se estiver em outra pasta
-
+import { useNavigate } from 'react-router-dom';
+import { FormStep } from './FormStep';
+import { StepProgress } from './Progress';
 
 export const SimulationForm = () => {
-  const [currentStepIndex, setCurrentStepIndex] = useState(0)
-  const totalSteps = simulationFormSteps.length
-  const currentStep = simulationFormSteps[currentStepIndex]
+  const { saveFormData } = useSimulationStorage();
+  const navigate = useNavigate();
+  const [currentStepIndex, setCurrentStepIndex] = useState(0);
+  const [formData, setFormData] = useState<SimulationFormData>({});
 
-  const handleNextStep = () => {
-  if (currentStepIndex + 1 > totalSteps - 1) {
-    return
-  }
+  const totalSteps = simulationFormSteps.length;
+  const currentStep = simulationFormSteps[currentStepIndex];
 
-  setCurrentStepIndex((prev) => prev + 1)
-}
+  const handleNextStep = (value: string) => {
+    const updatedFormData = { ...formData, [currentStep.id]: value };
+    setFormData(updatedFormData);
+
+    console.log({ updatedFormData });
+
+    if (currentStepIndex + 1 > totalSteps - 1) {
+      saveFormData(updatedFormData);
+      void navigate('/resultado');
+      return;
+    }
+
+    setCurrentStepIndex((prev) => prev + 1);
+  };
 
   const handlePreviousStep = () => {
     if (currentStepIndex === 0) {
-      return
+      return;
     }
 
-    setCurrentStepIndex((prev) => prev - 1)
-  }
+    setCurrentStepIndex((prev) => prev - 1);
+  };
 
   return (
     <>
-      <StepProgress
-        currentStep={currentStepIndex + 1}
-        totalSteps={totalSteps}
-      />
-      <FormStep key={currentStep.id} {...currentStep} onBack={handlePreviousStep} onNext={handleNextStep} 
-      hideBackButton={currentStepIndex === 0}
+      <StepProgress currentStep={currentStepIndex + 1} totalSteps={totalSteps} />
+      <FormStep
+        key={currentStep.id}
+        {...currentStep}
+        onBack={handlePreviousStep}
+        onNext={handleNextStep}
+        hideBackButton={currentStepIndex === 0}
       />
     </>
-  )
-}
+  );
+};

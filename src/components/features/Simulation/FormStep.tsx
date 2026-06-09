@@ -1,25 +1,26 @@
-import { useState, type SyntheticEvent } from 'react'
-import { ArrowLeft, ArrowRight, type LucideIcon } from 'lucide-react'
+import { ArrowLeft, ArrowRight, type LucideIcon } from 'lucide-react';
+import { useState, type SyntheticEvent } from 'react';
 
-import { Button } from '@/components/shared/Button'
-import { Input, type InputProps } from '@/components/shared/Input'
+import { Button } from '@/components/shared/Button';
+import { Input, type InputProps } from '@/components/shared/Input';
+import { formatCurrencyMask } from '@/utils/currency';
 
 export interface FormStepProps {
-  id: string
-  icon: LucideIcon
-  title: string
-  question: string
-  inputProps: InputProps
+  id: string;
+  icon: LucideIcon;
+  title: string;
+  question: string;
+  inputProps: InputProps;
   submitButtonProps?: {
-    label: string
-    emojiIcon?: string
-  }
+    label: string;
+    emojiIcon?: string;
+  };
 }
 
 interface actionsButtonProps {
-  onBack: () => void
-  onNext: () => void
-  hideBackButton?: boolean
+  onBack: () => void;
+  onNext: (value: string) => void;
+  hideBackButton?: boolean;
 }
 
 export function FormStep({
@@ -30,31 +31,38 @@ export function FormStep({
   submitButtonProps,
   hideBackButton,
   onBack,
-  onNext
+  onNext,
 }: FormStepProps & actionsButtonProps) {
-  const [inputValue, setInputValue] = useState('')
+  const [inputValue, setInputValue] = useState('');
 
   const handleSubmit = (e: SyntheticEvent<HTMLFormElement>) => {
-    e.preventDefault()
-    onNext()
-  }
+    e.preventDefault();
+
+    if (!inputValue) {
+      return;
+    }
+
+    onNext(inputValue);
+  };
 
   return (
     <div className="bg-card rounded-2xl p-6 shadow-[4px_4px_18px_0px_rgba(0,0,0,0.2)] sm:p-8">
-      <div className="bg-primary mb-4 flex h-15 w-15 items-center justify-center rounded-xl">
+      <div className="bg-primary h-15 w-15 mb-4 flex items-center justify-center rounded-xl">
         <Icon size={32} className="text-primary-foreground" />
       </div>
-      <h2 className="text-primary mb-1 text-xs font-semibold tracking-widest uppercase">
-        {title}
-      </h2>
-      <h3 className="text-foreground mb-6 text-xl leading-snug font-semibold sm:text-2xl">
+      <h2 className="text-primary mb-1 text-xs font-semibold uppercase tracking-widest">{title}</h2>
+      <h3 className="text-foreground mb-6 text-xl font-semibold leading-snug sm:text-2xl">
         {question}
       </h3>
       <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-        <Input 
-          {...inputProps} 
-          value={inputValue} 
-          onChange={(e) => setInputValue(e.target.value)} 
+        <Input
+          {...inputProps}
+          value={inputValue}
+          onChange={(e) => {
+            const nextValue =
+              inputProps.prefix === 'R$' ? formatCurrencyMask(e.target.value) : e.target.value;
+            setInputValue(nextValue);
+          }}
         />
         <div className="flex flex-col gap-3 sm:flex-row sm:gap-6">
           {!hideBackButton && (
@@ -81,5 +89,5 @@ export function FormStep({
         </div>
       </form>
     </div>
-  )
+  );
 }
