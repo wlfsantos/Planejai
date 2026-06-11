@@ -1,4 +1,7 @@
+import 'react-loading-skeleton/dist/skeleton.css'
 import { useInsight } from '@/hooks/useInsight'
+import { Error } from '../Insights/Error'
+import Skeleton from 'react-loading-skeleton'
 
 interface AIInsightCardProps {
   simulationId: string
@@ -6,36 +9,37 @@ interface AIInsightCardProps {
 
 export function AIInsightsCard({ simulationId }: AIInsightCardProps) {
   const { insight, isLoading, error } = useInsight(simulationId)
+  console.log(insight)
 
   return (
-    <article className="bg-card order-2 rounded-2xl p-6 shadow-[4px_4px_18px_0px_rgba(0,0,0,0.2)] lg:order-1 lg:col-span-2">
-      <h3 className="text-foreground mb-4 text-xl font-semibold">Painel de Insights</h3>
+    <div className="bg-card order-2 rounded-2xl p-6 shadow-[4px_4px_18px_0px_rgba(0,0,0,0.2)] lg:order-1 lg:col-span-2">
+      <div className="mb-3 flex items-center gap-1.5">
+        <span>✨</span>
+        <span className="text-primary text-xs font-semibold tracking-widest uppercase">
+          Insight Financeiro Personalizado
+        </span>
+      </div>
 
-      {isLoading && <p className="text-muted-foreground">Gerando diagnóstico financeiro...</p>}
-      {error && <p className="text-destructive">{error}</p>}
-
-      {insight && (
-        <div className="space-y-4 text-sm text-muted-foreground">
-          <section>
-            <h4 className="text-foreground mb-1 text-base font-semibold">Diagnóstico</h4>
-            <p>{insight.diagnosis.content}</p>
-          </section>
-
-          <section>
-            <h4 className="text-foreground mb-1 text-base font-semibold">Sugestões</h4>
-            <ul className="list-disc space-y-1 pl-5">
-              {insight.suggestions.items.map((item) => (
-                <li key={item}>{item}</li>
-              ))}
-            </ul>
-          </section>
-
-          <section>
-            <h4 className="text-foreground mb-1 text-base font-semibold">Motivação</h4>
-            <p>{insight.motivation.content}</p>
-          </section>
+      {isLoading && (
+        <div className="flex">
+          <Skeleton
+            count={10.5}
+            baseColor="var(--color-skeleton-base)"
+            highlightColor="var(--color-skeleton-highlight)"
+            className="mb-3 flex rounded-lg"
+            containerClassName="flex-1"
+            inline
+          />
         </div>
       )}
-    </article>
+      {!isLoading && error && (
+        <Error
+          simulationId={simulationId}
+          message={error}
+          onRetry={() => fetchInsight(simulationId)}
+        />
+      )}
+      {!isLoading && insight && <Content insight={insight} />}
+    </div>
   )
 }
