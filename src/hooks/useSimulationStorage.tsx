@@ -19,8 +19,9 @@ export const useSimulationStorage = () => {
     return id
   }
   const getFormData = (id: string) => {
-    const storage = localStorage.getItem(LOCAL_STORAGE_KEY)
 
+    const storage = localStorage.getItem(LOCAL_STORAGE_KEY)
+    
     if (!storage) {
       return null
     }

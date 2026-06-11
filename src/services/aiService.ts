@@ -28,7 +28,7 @@ export interface InsightData {
   }
 }
 
-const API_KEY = import.meta.env.VITE_GEMINI_API_KEY ?? ''
+const API_KEY = (import.meta.env.VITE_GEMINI_API_KEY ?? '').trim()
 const MODEL_NAME = 'gemini-flash-latest'
 const GEMINI_API_URL = `https://generativelanguage.googleapis.com/v1beta/models/${MODEL_NAME}:generateContent?key=${API_KEY}`
 
@@ -42,7 +42,8 @@ const callGeminiAPI = async (prompt: string) => {
   })
 
   if (!response.ok) {
-    throw new Error(`Erro na requisição: ${response.status}`)
+    const errorText = await response.text()
+    throw new Error(`Erro na requisição Gemini: ${response.status} - ${errorText}`)
   }
 
   return (await response.json()) as GeminiResponse
