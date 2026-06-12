@@ -9,7 +9,14 @@ export const SimulationForm = () => {
   const { saveFormData } = useSimulationStorage();
   const navigate = useNavigate();
   const [currentStepIndex, setCurrentStepIndex] = useState(0);
-  const [formData, setFormData] = useState<SimulationFormData>({});
+  const [formData, setFormData] = useState<SimulationFormData>({
+    income: '',
+    expenses: '',
+    debts: '',
+    goalName: '',
+    goalAmount: '',
+    goalDeadline: '',
+  });
 
   const totalSteps = simulationFormSteps.length;
   const currentStep = simulationFormSteps[currentStepIndex];

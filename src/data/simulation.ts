@@ -1,7 +1,7 @@
-import { CalendarClock, CreditCard, Goal, Landmark, PiggyBank, Wallet } from 'lucide-react'
+import { CalendarClock, CreditCard, Goal, Landmark, PiggyBank, Wallet } from 'lucide-react';
 
-import type { FormStepProps } from '../components/features/Simulation/FormStep'
-import type { InsightData } from '../services/aiService'
+import type { FormStepProps } from '../components/features/Simulation/FormStep';
+import type { InsightData } from '../services/aiService';
 
 export const simulationFormSteps = [
   {
@@ -77,11 +77,25 @@ export const simulationFormSteps = [
   },
 ] satisfies FormStepProps[];
 
-export type SimulationFormData = Record<string, string>;
+export type SimulationFormData = {
+  income: string;
+  expenses: string;
+  debts: string;
+  goalName: string;
+  goalAmount: string;
+  goalDeadline: string;
+};
 
 export type SimulationFormStep = Record<(typeof simulationFormSteps)[number]['id'], string>;
 
 export type SimulationRecord = SimulationFormData & {
-  id: string
-  insight?: InsightData
-}
+  id: string;
+  createdAt?: string;
+  insight?: InsightData;
+  chatHistory?: Array<{
+    id: string;
+    role: 'user' | 'assistant';
+    content: string;
+    createdAt: string;
+  }>;
+};

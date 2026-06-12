@@ -1,30 +1,24 @@
-import {
-  CalendarClock,
-  CreditCard,
-  Goal,
-  Landmark,
-  PiggyBank,
-  Wallet,
-} from 'lucide-react'
-import { useParams } from 'react-router-dom'
+import { CalendarClock, CreditCard, Goal, Landmark, PiggyBank, Wallet } from 'lucide-react';
+import { useParams } from 'react-router-dom';
 
-import { calcMonthlySavings } from '@/utils/simulation'
-import { useSimulationStorage } from '@/hooks/useSimulationStorage'
-import { Card } from '../components/features/SimulationResults/Cards'
-import { PageHero } from '../components/shared/PageHero'
-import { AIInsightsCard } from '@/components/features/SimulationResults/AIInsightsCard'
+import { AIInsightsCard } from '@/components/features/SimulationResults/AIInsightsCard';
+import { useSimulationStorage } from '@/hooks/useSimulationStorage';
+import { calcMonthlySavings } from '@/utils/simulation';
+import { Card } from '../components/features/SimulationResults/Cards';
+import { PageHero } from '../components/shared/PageHero';
 
 export function SimulationResultsPage() {
-  const { id } = useParams<{ id: string }>()
-  const { getFormData } = useSimulationStorage()
-  const data = id ? getFormData(id) : null
+  const { id } = useParams<{ id: string }>();
+  const { getFormData } = useSimulationStorage();
+  const data = id ? getFormData(id) : null;
 
   if (!data) {
-    return <p>Simulação não encontrada.</p>
+    return <p>Simulação não encontrada.</p>;
   }
 
-  const monthlySavings = calcMonthlySavings(data)
-
+  const monthlySavings = calcMonthlySavings(
+    data as typeof data & { income: string; expenses: string; debts: string }
+  );
 
   return (
     <main className="mx-auto max-w-6xl px-4 py-10 sm:py-14">
@@ -36,8 +30,8 @@ export function SimulationResultsPage() {
         <Card
           icon={Goal}
           label="Custo da Meta"
-          value={data.goalAmount}
-          subtitle={data.goalName}
+          value={String(data.goalAmount ?? '')}
+          subtitle={String(data.goalName ?? '')}
         />
         <Card
           icon={CalendarClock}
@@ -60,23 +54,23 @@ export function SimulationResultsPage() {
           <Card
             icon={Wallet}
             label="Renda mensal"
-            value={data.income}
+            value={String(data.income ?? '')}
             subtitle="Renda total bruta por mês"
           />
           <Card
             icon={CreditCard}
             label="Custos Fixos de Vida"
-            value={data.expenses}
+            value={String(data.expenses ?? '')}
             subtitle="Gastos essenciais por mês"
           />
           <Card
             icon={Landmark}
             label="Dívidas / Parcelas"
-            value={data.debts}
+            value={String(data.debts ?? '')}
             subtitle="Valor comprometido em parcelas/depósito"
-         />
+          />
         </div>
       </div>
     </main>
-  )
+  );
 }
