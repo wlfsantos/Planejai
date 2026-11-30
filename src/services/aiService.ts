@@ -1,10 +1,4 @@
-interface GeminiResponse {
-  candidates?: {
-    content?: {
-      parts?: { text?: string }[];
-    };
-  }[];
-}
+import type { SimulationFormData } from '@/data/simulation';
 
 export interface InsightData {
   feasibility: {
@@ -35,79 +29,52 @@ export interface ChatMessage {
   createdAt: string;
 }
 
-const API_KEY = (import.meta.env.VITE_GEMINI_API_KEY ?? '').trim();
-const MODEL_NAME = 'gemini-flash-latest';
-const GEMINI_API_URL = `https://generativelanguage.googleapis.com/v1beta/models/${MODEL_NAME}:generateContent?key=${API_KEY}`;
+const MAX_HISTORY_MESSAGES = 10;
 
-const callGeminiAPI = async (prompt: string) => {
-  const response = await fetch(GEMINI_API_URL, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      contents: [{ parts: [{ text: prompt }] }],
-    }),
+/** Extrai apenas os campos que o backend aceita (sem histórico, id, etc.). */
+export function toSimulationPayload(simulation: SimulationFormData): SimulationFormData {
+  const { income, expenses, debts, goalName, goalAmount, goalDeadline } = simulation;
+  return { income, expenses, debts, goalName, goalAmount, goalDeadline };
+}
+
+async function postJson<T>(url: string, body: unknown): Promise<T> {
+  let response: Response;
+
+  try {
+    response = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    });
+  } catch {
+    throw new Error('Não foi possível conectar ao servidor. Verifique sua conexão.');
+  }
+
+  const data = (await response.json().catch(() => null)) as (T & { error?: string }) | null;
+
+  if (!response.ok || !data) {
+    throw new Error(data?.error ?? `Erro no servidor (${response.status}). Tente novamente.`);
+  }
+
+  return data;
+}
+
+export async function getInsight(simulation: SimulationFormData): Promise<InsightData> {
+  const { insight } = await postJson<{ insight: InsightData }>('/api/insight', {
+    simulation: toSimulationPayload(simulation),
   });
+  return insight;
+}
 
-  if (!response.ok) {
-    const errorText = await response.text();
-    throw new Error(`Erro na requisição Gemini: ${response.status} - ${errorText}`);
-  }
-
-  return (await response.json()) as GeminiResponse;
-};
-
-export const askQuestion = async (prompt: string): Promise<string> => {
-  if (!API_KEY) {
-    throw new Error(
-      'Chave da API Gemini não configurada. Adicione VITE_GEMINI_API_KEY no ambiente para usar o chat financeiro.'
-    );
-  }
-
-  const response = await callGeminiAPI(prompt);
-  return (
-    response.candidates?.[0]?.content?.parts?.[0]?.text ??
-    'Não foi possível gerar uma resposta agora.'
-  );
-};
-
-export const getInsight = async (prompt: string): Promise<InsightData> => {
-  if (!API_KEY) {
-    return {
-      feasibility: {
-        status: 'needs_adjustment',
-        content:
-          'Sem chave de API configurada. Exibindo diagnóstico básico com base nos dados informados.',
-      },
-      diagnosis: {
-        content:
-          'A simulação foi registrada com sucesso. Ajuste suas metas e gastos para manter um equilíbrio saudável.',
-      },
-      suggestions: {
-        items: [
-          'Reduza 5% dos gastos fixos mensais.',
-          'Defina um valor automático de poupança toda vez que receber.',
-        ],
-      },
-      extraIncome: {
-        items: [
-          'Venda um item que não usa com frequência.',
-          'Ofereça serviços locais ou freelance em horários livres.',
-        ],
-      },
-      investment: {
-        items: [
-          'Priorize uma reserva de emergência.',
-          'Considere aplicações de baixo risco após criar a reserva.',
-        ],
-      },
-      motivation: {
-        content: 'Continue avançando: cada passo da sua simulação aproxima você da meta.',
-      },
-    };
-  }
-
-  const response = await callGeminiAPI(prompt);
-  const json = response.candidates?.[0]?.content?.parts?.[0]?.text ?? '{}';
-
-  return JSON.parse(json) as InsightData;
-};
+export async function askQuestion(
+  simulation: SimulationFormData,
+  question: string,
+  history: Pick<ChatMessage, 'role' | 'content'>[] = []
+): Promise<string> {
+  const { answer } = await postJson<{ answer: string }>('/api/chat', {
+    simulation: toSimulationPayload(simulation),
+    question,
+    history: history.slice(-MAX_HISTORY_MESSAGES).map(({ role, content }) => ({ role, content })),
+  });
+  return answer;
+}

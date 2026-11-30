@@ -57,8 +57,7 @@ export function AIInsightsCard({ simulationId }: AIInsightCardProps) {
     appendChatMessage(simulationId, userMessage);
 
     try {
-      const prompt = `Você é um educador financeiro amigável. Responda a pergunta do usuário com linguagem clara, prática e motivadora, baseada na simulação abaixo.\n\nDados da simulação:\n- Renda mensal: ${simulation.income}\n- Gastos fixos: ${simulation.expenses}\n- Dívidas: ${simulation.debts}\n- Meta: ${simulation.goalName}\n- Custo da meta: ${simulation.goalAmount}\n- Prazo: ${simulation.goalDeadline} meses\n\nPergunta do usuário: ${trimmedQuestion}`;
-      const response = await askQuestion(prompt);
+      const response = await askQuestion(simulation, trimmedQuestion, chatHistory);
       const assistantMessage = {
         id: crypto.randomUUID(),
         role: 'assistant' as const,

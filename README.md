@@ -2,14 +2,42 @@
 
 O **Planej.ai** é uma aplicação web de planejamento financeiro pessoal. O usuário preenche um formulário com informações sobre renda, gastos e uma meta financeira (como uma viagem ou a compra de um bem), e a aplicação usa inteligência artificial para gerar um diagnóstico personalizado com sugestões práticas, ideias de renda extra e um plano de ação.
 
-Tudo funciona diretamente no navegador: sem backend, sem banco de dados remoto. Os dados são salvos no `localStorage`, e as análises são geradas em tempo real pela API do Google Gemini.
+Os dados das simulações ficam no `localStorage` do navegador, e as análises são geradas por um **backend em Node.js/TypeScript** que consulta a **Claude API** (modelo Claude Haiku 5.5, da Anthropic). A chave da API fica só no servidor e nunca chega ao navegador.
 
-### Novas funcionalidades
+### Funcionalidades
 
-- Geração de diagnóstico financeiro personalizado com IA Gemini
+- Diagnóstico financeiro personalizado gerado por IA, com **saída JSON estruturada e validada** (Zod)
+- Chat com o "Educador Financeiro", que responde dúvidas com o contexto da simulação e da conversa
 - Página de resultados com resumo de economia mensal e metas
 - Histórico de simulações com visualização, exclusão e retorno ao detalhamento
 - Persistência local das simulações para continuar o fluxo sem perder dados
+- Tratamento de erros da IA (sobrecarga, limite de requisições, recusas) com mensagens amigáveis e novas tentativas automáticas
+
+---
+
+## Arquitetura
+
+```text
+Navegador (React)  ──POST /api/insight──▶  Backend (Node/TS)  ──▶  Claude API
+                   ──POST /api/chat────▶   valida com Zod,         (claude-haiku-5-5)
+                                           monta os prompts e
+                                           guarda a ANTHROPIC_API_KEY
+```
+
+- `server/`: lógica do backend, independente de framework (handlers no padrão Web `Request → Response`)
+- `api/`: funções serverless da Vercel que expõem os handlers
+- Em desenvolvimento, um plugin do Vite (`server/vitePlugin.ts`) serve as mesmas rotas, então basta `pnpm dev`
+
+## Como rodar
+
+```bash
+pnpm install
+cp .env.example .env        # e preencha ANTHROPIC_API_KEY (https://platform.claude.com)
+pnpm dev                    # frontend + API em http://localhost:5173
+pnpm test                   # testes unitários (Vitest)
+```
+
+**Deploy na Vercel:** importe o repositório e cadastre a variável de ambiente `ANTHROPIC_API_KEY` em *Settings → Environment Variables*. As rotas de `api/` viram funções serverless automaticamente.
 
 ---
 
@@ -27,6 +55,8 @@ Tudo funciona diretamente no navegador: sem backend, sem banco de dados remoto. 
 | `@fontsource/inter`      | `^5.2.8`  | Fonte Inter auto-hospedada            |
 | `lucide-react`           | `^1.17.0` | Ícones SVG para a interface           |
 | `react-loading-skeleton` | `^3.5.0`  | Esqueletos de carregamento            |
+| `@anthropic-ai/sdk`      | `^1.14.0` | SDK oficial da Claude API (backend)   |
+| `zod`                    | `^4.6.7`  | Validação de dados e saída estruturada |
 
 ### Dependências de desenvolvimento
 
@@ -40,6 +70,7 @@ Tudo funciona diretamente no navegador: sem backend, sem banco de dados remoto. 
 | `prettier-plugin-tailwindcss` | `^0.5.14`  | Ordenação de classes Tailwind       |
 | `@types/react`                | `^19.2.14` | Tipos do React                      |
 | `@types/react-dom`            | `^19.2.3`  | Tipos do React DOM                  |
+| `vitest`                      | `^5.1.2`   | Testes unitários                    |
 
 ---
 
@@ -47,6 +78,8 @@ Tudo funciona diretamente no navegador: sem backend, sem banco de dados remoto. 
 
 ```text
 planejai/
+├── api/                     # Funções serverless (Vercel): /api/insight e /api/chat
+├── server/                  # Backend: Claude API, prompts, validação (Zod) e testes
 ├── public/                  # Arquivos estáticos públicos
 ├── src/
 │   ├── assets/              # Imagens e recursos visuais
@@ -58,10 +91,10 @@ planejai/
 │   │   ├── layout/          # Estrutura global da aplicação
 │   │   └── shared/          # Componentes reutilizáveis
 │   ├── context/             # Contextos globais (ex.: tema)
-│   ├── data/                # Dados e prompts da IA
+│   ├── data/                # Dados e tipos das simulações
 │   ├── hooks/               # Hooks customizados
 │   ├── pages/               # Páginas principais da navegação
-│   ├── services/            # Integrações com APIs
+│   ├── services/            # Cliente HTTP do backend (sem chaves de API)
 │   ├── styles/              # Tokens e variáveis de tema
 │   ├── utils/               # Funções utilitárias
 │   ├── App.tsx              # Componente principal

@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-import { buildAIPrompt } from '@/data/aiPrompt';
 import { useSimulationStorage } from '@/hooks/useSimulationStorage';
 import { getInsight, type InsightData } from '@/services/aiService';
 
@@ -34,13 +33,14 @@ export const useInsight = (id: string) => {
       setError(null);
 
       try {
-        const prompt = buildAIPrompt(simulation);
-        const data = await getInsight(prompt);
+        const data = await getInsight(simulation);
         setInsight(data);
         updateSimulation(simulationId, { ...simulation, insight: data });
         return data;
-      } catch {
-        setError('Erro ao gerar o diagnóstico. Tente novamente.');
+      } catch (err) {
+        setError(
+          err instanceof Error ? err.message : 'Erro ao gerar o diagnóstico. Tente novamente.'
+        );
         return null;
       } finally {
         isRequestPending.current = false;
