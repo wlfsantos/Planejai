@@ -1,7 +1,7 @@
 import type Anthropic from '@anthropic-ai/sdk';
 
-import { answerQuestion, generateInsight, getClient, toAIServiceError } from './claude';
-import { ChatRequestSchema, InsightRequestSchema } from './schemas';
+import { answerQuestion, generateInsight, getClient, toAIServiceError } from './claude.js';
+import { ChatRequestSchema, InsightRequestSchema } from './schemas.js';
 
 /**
  * Handlers no padrão Web (Request -> Response): funcionam na Vercel

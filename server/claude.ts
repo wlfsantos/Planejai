@@ -6,8 +6,8 @@ import {
   CHAT_SYSTEM_PROMPT,
   describeSimulation,
   INSIGHT_SYSTEM_PROMPT,
-} from './prompts';
-import { type ChatRequest, type Insight, InsightSchema, type Simulation } from './schemas';
+} from './prompts.js';
+import { type ChatRequest, type Insight, InsightSchema, type Simulation } from './schemas.js';
 
 export const CLAUDE_MODEL = 'claude-haiku-5-5';
 

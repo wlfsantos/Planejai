@@ -1,5 +1,5 @@
-import { parseCurrency } from '../src/utils/currency';
-import type { Simulation } from './schemas';
+import { parseCurrency } from '../src/utils/currency.js';
+import type { Simulation } from './schemas.js';
 
 export const INSIGHT_SYSTEM_PROMPT = `Você é um educador financeiro especializado em finanças pessoais no Brasil. Gere diagnósticos com linguagem clara, didática e encorajadora, voltada para pessoas sem conhecimento financeiro. O texto é exibido diretamente ao usuário no app: fale sempre em segunda pessoa ("você tem...", "sua meta...").
 

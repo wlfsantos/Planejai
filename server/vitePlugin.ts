@@ -2,7 +2,7 @@ import type { IncomingMessage, ServerResponse } from 'node:http';
 
 import type { Plugin } from 'vite';
 
-import { handleChat, handleInsight } from './handlers';
+import { handleChat, handleInsight } from './handlers.js';
 
 const routes: Record<string, (request: Request) => Promise<Response>> = {
   '/api/insight': (request) => handleInsight(request),
