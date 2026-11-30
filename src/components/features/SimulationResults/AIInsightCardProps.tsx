@@ -1,3 +1,3 @@
 export interface AIInsightCardProps {
-  simulationId: string
+  simulationId: string;
 }

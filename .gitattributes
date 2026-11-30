@@ -1,0 +1,6 @@
+# Mantém quebras de linha LF em todos os sistemas (compatível com o Prettier)
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.woff binary
+*.woff2 binary

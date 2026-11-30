@@ -8,8 +8,8 @@ import { ThemeProvider } from './context/theme/ThemeProvider.tsx';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    < ThemeProvider>
+    <ThemeProvider>
       <App />
     </ThemeProvider>
-  </StrictMode>,
+  </StrictMode>
 );
