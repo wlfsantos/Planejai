@@ -1,5 +1,7 @@
 # Planej.ai: Desenvolvendo um Educador Financeiro com React e IA Generativa
 
+**🔗 Acesse a aplicação: [planejai-eta.vercel.app](https://planejai-eta.vercel.app)**
+
 O **Planej.ai** é uma aplicação web de planejamento financeiro pessoal. O usuário preenche um formulário com informações sobre renda, gastos e uma meta financeira (como uma viagem ou a compra de um bem), e a aplicação usa inteligência artificial para gerar um diagnóstico personalizado com sugestões práticas, ideias de renda extra e um plano de ação.
 
 Os dados das simulações ficam no `localStorage` do navegador, e as análises são geradas por um **backend em Node.js/TypeScript** que consulta a **Claude API** (modelo Claude Haiku 5.5, da Anthropic). A chave da API fica só no servidor e nunca chega ao navegador.
@@ -37,7 +39,7 @@ pnpm dev                    # frontend + API em http://localhost:5173
 pnpm test                   # testes unitários (Vitest)
 ```
 
-**Deploy na Vercel:** importe o repositório e cadastre a variável de ambiente `ANTHROPIC_API_KEY` em *Settings → Environment Variables*. As rotas de `api/` viram funções serverless automaticamente.
+**Deploy na Vercel:** importe o repositório e cadastre a variável de ambiente `ANTHROPIC_API_KEY` em _Settings → Environment Variables_. As rotas de `api/` viram funções serverless automaticamente.
 
 ---
 
@@ -45,17 +47,17 @@ pnpm test                   # testes unitários (Vitest)
 
 ### Dependências de produção
 
-| Dependência              | Versão    | Finalidade                            |
-| ------------------------ | --------- | ------------------------------------- |
-| `react`                  | `^19.2.6` | Biblioteca principal para a interface |
-| `react-dom`              | `^19.2.6` | Renderização no navegador             |
-| `react-router-dom`       | `^7.17.0` | Navegação e rotas da aplicação        |
-| `tailwindcss`            | `^4.3.0`  | Framework utilitário para estilos     |
-| `@tailwindcss/vite`      | `^4.3.0`  | Integração do Tailwind com Vite       |
-| `@fontsource/inter`      | `^5.2.8`  | Fonte Inter auto-hospedada            |
-| `lucide-react`           | `^1.17.0` | Ícones SVG para a interface           |
-| `react-loading-skeleton` | `^3.5.0`  | Esqueletos de carregamento            |
-| `@anthropic-ai/sdk`      | `^1.14.0` | SDK oficial da Claude API (backend)   |
+| Dependência              | Versão    | Finalidade                             |
+| ------------------------ | --------- | -------------------------------------- |
+| `react`                  | `^19.2.6` | Biblioteca principal para a interface  |
+| `react-dom`              | `^19.2.6` | Renderização no navegador              |
+| `react-router-dom`       | `^7.17.0` | Navegação e rotas da aplicação         |
+| `tailwindcss`            | `^4.3.0`  | Framework utilitário para estilos      |
+| `@tailwindcss/vite`      | `^4.3.0`  | Integração do Tailwind com Vite        |
+| `@fontsource/inter`      | `^5.2.8`  | Fonte Inter auto-hospedada             |
+| `lucide-react`           | `^1.17.0` | Ícones SVG para a interface            |
+| `react-loading-skeleton` | `^3.5.0`  | Esqueletos de carregamento             |
+| `@anthropic-ai/sdk`      | `^1.14.0` | SDK oficial da Claude API (backend)    |
 | `zod`                    | `^4.6.7`  | Validação de dados e saída estruturada |
 
 ### Dependências de desenvolvimento
